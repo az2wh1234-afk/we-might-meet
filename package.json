@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "map": "node scripts/build-map.mjs",
+    "prebuild": "node scripts/build-map.mjs --if-missing",
     "build": "vite build",
     "preview": "vite preview"
   },

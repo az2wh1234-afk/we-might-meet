@@ -124,10 +124,15 @@ git push -u origin main
 [vercel.com](https://vercel.com) → Add New… → Project → 저장소 선택. Vite로 자동 인식됩니다. 그대로 Deploy하면 되고, 이후 `main`에 push할 때마다 자동으로 다시 배포됩니다.
 `vercel.json` 덕분에 `/documentation/providence-2026` 같은 주소로 바로 들어오거나 새로고침해도 페이지가 열립니다.
 
-## 6. 지도 타일 출처
+## 6. 지도 (OpenStreetMap → 로컬 SVG)
 
-CARTO `light_all` (OpenStreetMap 데이터)는 API 키가 필요 없고, 비상업적 사용은 출처 표시 조건으로 무료입니다. 출처는 지도 오른쪽 아래에 작게 표시됩니다. 다른 지도로 바꾸려면 `map.tiles`를 수정하세요.
-활성화 상태의 지도 색은 `map.colorBands`로 조정합니다.
+지도는 외부 타일 서버를 쓰지 않습니다. OpenStreetMap의 실제 데이터(도로, 건물, 강과 바다, 공원, Providence 시 경계)로 만든 SVG 한 장(`public/assets/map/providence.svg`)을 사이트와 함께 배포합니다. API 키도, 유료 서비스도 필요 없습니다.
+
+- **만들기:** `npm run map` — Overpass API에서 Providence 일대 OSM 데이터를 받아 SVG로 그립니다(1–3분). 범위는 `site.js`의 `map.bounds`를 따릅니다.
+- **배포:** `npm run build` 전에 `prebuild`가 자동으로 실행되어, SVG가 없을 때만 새로 만듭니다. 그래서 Vercel에서도 그대로 동작합니다. 다만 매 배포마다 데이터를 받지 않도록, 한 번 `npm run map`으로 만든 SVG를 GitHub에 커밋해 두는 것을 권장합니다.
+- **갱신:** OSM 데이터를 새로 반영하려면 SVG를 지우고(또는 그냥) `npm run map`을 다시 실행해 커밋합니다.
+- **출처:** 지도 데이터 © OpenStreetMap contributors (ODbL). 지도 오른쪽 아래와 SVG 파일 안에 표시됩니다.
+- **색:** 흑백 상태의 회색 단계가 `map.colorBands`에 의해 팔레트 색으로 바뀝니다 — 땅 cream, 공원 peach, 건물 yellow, 물 cyan, 도로 테두리·철도·경계선 pink.
 
 ## 7. 접근성
 
