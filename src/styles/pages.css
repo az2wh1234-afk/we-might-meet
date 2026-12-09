@@ -316,7 +316,6 @@ body { transition: background 450ms ease; }
   opacity: 0.7;
 }
 .map__credit a + a { margin-left: 4px; }
-}
 
 /* ══ ABOUT ═══════════════════════════════════════════════ */
 .about-lead { padding-block: calc(var(--u) * 8); border-bottom: var(--rule); }
