@@ -1,5 +1,8 @@
 /**
- * Geographic layer: a minimal raster tile map (no dependency).
+ * Geographic layer: a locally hosted SVG map of Providence built from
+ * OpenStreetMap data (scripts/build-map.mjs). No tile server, no API key.
+ * The SVG is loaded once and shown through a viewBox that follows the
+ * current centre and zoom, so it stays sharp at every zoom level.
  *
  * Deliberately limited, so it does not behave like a navigation app:
  * - drag to pan with a mouse or pen; touch dragging is left to page scroll
@@ -10,6 +13,7 @@
  * (the editorial grid and modules live there, see MapArchive).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { asset } from '../lib/hooks.js'
 
 const TILE = 256
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -49,15 +53,42 @@ function bandTables(bands, palette) {
   return { r: r.join(' '), g: g.join(' '), b: b.join(' ') }
 }
 
-function tileUrl(tiles, z, x, y, retina) {
-  const subs = tiles.subdomains ?? []
-  const s = subs.length ? subs[Math.abs(x + y) % subs.length] : ''
-  return tiles.url
-    .replace('{s}', s)
-    .replace('{z}', z)
-    .replace('{x}', x)
-    .replace('{y}', y)
-    .replace('{r}', retina ? tiles.retina ?? '' : '')
+/** loads the map SVG once: { markup, zoom, west, north } */
+const geoCache = new Map()
+function loadGeo(src) {
+  if (!geoCache.has(src)) {
+    geoCache.set(
+      src,
+      fetch(src)
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`map ${r.status}`))))
+        .then((text) => {
+          const doc = new DOMParser().parseFromString(text, 'image/svg+xml')
+          const root = doc.documentElement
+          if (root.nodeName !== 'svg') throw new Error('map is not an SVG')
+          return {
+            markup: root.innerHTML,
+            zoom: Number(root.getAttribute('data-zoom')),
+            west: Number(root.getAttribute('data-west')),
+            north: Number(root.getAttribute('data-north')),
+          }
+        }),
+    )
+  }
+  return geoCache.get(src)
+}
+function useGeo(src) {
+  const [geo, setGeo] = useState(null)
+  useEffect(() => {
+    let live = true
+    loadGeo(src).then(
+      (g) => live && setGeo(g),
+      (e) => console.warn('[map]', e.message),
+    )
+    return () => {
+      live = false
+    }
+  }, [src])
+  return geo
 }
 
 export default function MapLayer({ config, palette = {}, active = false, markers = [], label = 'Map', aspect, caption, frameProps, children }) {
@@ -66,7 +97,7 @@ export default function MapLayer({ config, palette = {}, active = false, markers
   const [zoom, setZoom] = useState(config.zoom)
   const [center, setCenter] = useState(config.center)
   const [drag, setDrag] = useState(null) // { x0, y0, dx, dy }
-  const retina = typeof window !== 'undefined' && window.devicePixelRatio > 1.3
+  const geo = useGeo(asset(config.geo.src))
 
   useEffect(() => {
     const el = frame.current
@@ -98,23 +129,18 @@ export default function MapLayer({ config, palette = {}, active = false, markers
 
   const zoomBy = (d) => setZoom((z) => clamp(z + d, config.minZoom, config.maxZoom))
 
-  // tiles in view
-  const { tiles, origin } = useMemo(() => {
-    if (!size.w) return { tiles: [], origin: { x: 0, y: 0 } }
+  // top-left of the view in world pixels (for markers), and the SVG viewBox for this view
+  const { origin, viewBox } = useMemo(() => {
+    if (!size.w) return { origin: { x: 0, y: 0 }, viewBox: null }
     const c = project(center.lat, center.lng, zoom)
-    const ox = c.x - size.w / 2
-    const oy = c.y - size.h / 2
-    const max = 2 ** zoom
-    const out = []
-    for (let tx = Math.floor(ox / TILE); tx <= Math.floor((ox + size.w) / TILE); tx++) {
-      for (let ty = Math.floor(oy / TILE); ty <= Math.floor((oy + size.h) / TILE); ty++) {
-        if (ty < 0 || ty >= max) continue
-        const wx = ((tx % max) + max) % max
-        out.push({ key: `${zoom}/${tx}/${ty}`, x: tx * TILE - ox, y: ty * TILE - oy, src: tileUrl(config.tiles, zoom, wx, ty, retina) })
-      }
-    }
-    return { tiles: out, origin: { x: ox, y: oy } }
-  }, [size, center, zoom, config.tiles, retina])
+    const o = { x: c.x - size.w / 2, y: c.y - size.h / 2 }
+    if (!geo) return { origin: o, viewBox: null }
+    const k = 2 ** (geo.zoom - zoom) // SVG units per screen pixel
+    const g0 = project(geo.north, geo.west, geo.zoom)
+    const cg = project(center.lat, center.lng, geo.zoom)
+    const vb = [cg.x - g0.x - (size.w / 2) * k, cg.y - g0.y - (size.h / 2) * k, size.w * k, size.h * k]
+    return { origin: o, viewBox: vb.map((v) => +v.toFixed(2)).join(' ') }
+  }, [size, center, zoom, geo])
 
   // pointer panning (mouse / pen only)
   const onPointerDown = (e) => {
@@ -146,9 +172,7 @@ export default function MapLayer({ config, palette = {}, active = false, markers
 
   const shift = drag ? `translate3d(${drag.dx}px, ${drag.dy}px, 0)` : undefined
   const tables = useMemo(() => (config.colorBands ? bandTables(config.colorBands, palette) : null), [config.colorBands, palette])
-  const tileImgs = tiles.map((t) => (
-    <img key={t.key} className="map__tile" src={t.src} alt="" draggable="false" decoding="async" style={{ left: t.x, top: t.y }} />
-  ))
+  const geoId = 'wmma-geo'
 
   return (
     <div className="map-wrap">
@@ -180,12 +204,20 @@ export default function MapLayer({ config, palette = {}, active = false, markers
         </svg>
       )}
       <div className="map__tiles map__tiles--mono" style={{ transform: shift }} aria-hidden="true">
-        {tileImgs}
+        {viewBox && (
+          <svg className="map__geo" viewBox={viewBox} preserveAspectRatio="none" focusable="false">
+            <g id={geoId} dangerouslySetInnerHTML={{ __html: geo.markup }} />
+          </svg>
+        )}
       </div>
       {tables && (
         <div className={`map__colour ${active ? 'is-on' : ''}`} aria-hidden="true">
           <div className="map__tiles map__tiles--colour" style={{ transform: shift }}>
-            {tileImgs}
+            {viewBox && (
+              <svg className="map__geo" viewBox={viewBox} preserveAspectRatio="none" focusable="false">
+                <use href={`#${geoId}`} />
+              </svg>
+            )}
           </div>
         </div>
       )}
@@ -208,7 +240,7 @@ export default function MapLayer({ config, palette = {}, active = false, markers
 
       {/* required data credit, kept as small as possible */}
       <p className="map__credit">
-        {config.tiles.attribution.map((a) => (
+        {config.geo.attribution.map((a) => (
           <a key={a.url} href={a.url} target="_blank" rel="noreferrer noopener">{a.label}</a>
         ))}
       </p>
