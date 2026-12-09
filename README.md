@@ -132,7 +132,7 @@ git push -u origin main
 - **배포:** `npm run build` 전에 `prebuild`가 자동으로 실행되어, SVG가 없을 때만 새로 만듭니다. 그래서 Vercel에서도 그대로 동작합니다. 다만 매 배포마다 데이터를 받지 않도록, 한 번 `npm run map`으로 만든 SVG를 GitHub에 커밋해 두는 것을 권장합니다.
 - **갱신:** OSM 데이터를 새로 반영하려면 SVG를 지우고(또는 그냥) `npm run map`을 다시 실행해 커밋합니다.
 - **출처:** 지도 데이터 © OpenStreetMap contributors (ODbL). 지도 오른쪽 아래와 SVG 파일 안에 표시됩니다.
-- **색:** 흑백 상태의 회색 단계가 `map.colorBands`에 의해 팔레트 색으로 바뀝니다 — 땅 cream, 공원 peach, 건물 yellow, 물 cyan, 도로 테두리·철도·경계선 pink.
+- **색:** 기본은 회색입니다. PROVIDENCE를 활성화하면 SVG 안의 실제 지형 요소가 `map.colors`(site.js) 색으로 바뀝니다 — 물(강·바다) `#01C7F6`, 땅·공원 `#F6F6BE`, 건물 밝은 회색, 도로 회색.
 
 ## 7. 접근성
 
