@@ -176,13 +176,12 @@ export const map = {
   minZoom: 12,
   maxZoom: 17,
   bounds: { north: 41.88, south: 41.77, west: -71.5, east: -71.33 },
-  tiles: {
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    subdomains: ['a', 'b', 'c', 'd'],
-    retina: '@2x',
+  // Base map: a static SVG built from OpenStreetMap data by
+  // scripts/build-map.mjs (`npm run map`). No tile server or API key.
+  geo: {
+    src: 'assets/map/providence.svg',
     attribution: [
       { label: '© OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright' },
-      { label: '© CARTO', url: 'https://carto.com/attributions' },
     ],
   },
   grid: {
