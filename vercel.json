@@ -1,3 +1,2 @@
-{
-  "rewrites": [{ "source": "/((?!assets/|fonts/).*)", "destination": "/index.html" }]
-}
+{ "rewrites": [{ "source": "/((?!audio/|assets/|posters/|fonts/).*)", "destination": "/index.html" }],
+  "headers": [{ "source": "/audio/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }] }
