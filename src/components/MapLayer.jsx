@@ -35,22 +35,22 @@ function unproject(x, y, z) {
 }
 
 /**
- * Builds the colour-mapping tables for the activated map: brightness is
- * split into bands and each band becomes one flat palette colour
- * (a posterised "gradient map", not a gradient).
+ * Tags each layer of the generated SVG (scripts/build-map.mjs) with a class,
+ * so CSS can recolour the real geographic shapes. The generator draws every
+ * kind of feature as one path with a known grey; that grey identifies it.
  */
-function bandTables(bands, palette) {
-  const N = 128
-  const hex = (c) => palette[c] ?? c
-  const rgb = (h) => [1, 3, 5].map((i) => parseInt(hex(h).slice(i, i + 2), 16) / 255)
-  const r = [], g = [], b = []
-  for (let i = 0; i < N; i++) {
-    const l = i / (N - 1)
-    const band = bands.find((x) => l <= x.upTo) ?? bands[bands.length - 1]
-    const [cr, cg, cb] = rgb(band.color)
-    r.push(cr.toFixed(4)); g.push(cg.toFixed(4)); b.push(cb.toFixed(4))
+function classify(root) {
+  const fill = { '#fdfdfd': 'land', '#f0f0f0': 'green', '#d1d1d1': 'water', '#e2e2e2': 'building' }
+  for (const el of root.querySelectorAll('rect, path')) {
+    const f = el.getAttribute('fill')
+    const st = el.getAttribute('stroke')
+    const w = Number(el.getAttribute('stroke-width'))
+    let k = fill[f]
+    if (!k && st === '#d1d1d1') k = 'waterline'
+    else if (!k && st === '#ffffff') k = 'road'
+    else if (!k && st === '#9c9c9c') k = el.hasAttribute('stroke-dasharray') ? 'boundary' : w <= 1.6 ? 'path' : w <= 2.5 ? 'rail' : 'casing'
+    if (k) el.setAttribute('class', `geo-${k}`)
   }
-  return { r: r.join(' '), g: g.join(' '), b: b.join(' ') }
 }
 
 /** loads the map SVG once: { markup, zoom, west, north } */
@@ -65,6 +65,7 @@ function loadGeo(src) {
           const doc = new DOMParser().parseFromString(text, 'image/svg+xml')
           const root = doc.documentElement
           if (root.nodeName !== 'svg') throw new Error('map is not an SVG')
+          classify(root)
           return {
             markup: root.innerHTML,
             zoom: Number(root.getAttribute('data-zoom')),
@@ -171,8 +172,11 @@ export default function MapLayer({ config, palette = {}, active = false, markers
   }
 
   const shift = drag ? `translate3d(${drag.dx}px, ${drag.dy}px, 0)` : undefined
-  const tables = useMemo(() => (config.colorBands ? bandTables(config.colorBands, palette) : null), [config.colorBands, palette])
-  const geoId = 'wmma-geo'
+  // activated colours, set as CSS variables on the colour layer (see pages.css)
+  const colourVars = useMemo(
+    () => Object.fromEntries(Object.entries(config.colors ?? {}).map(([k, v]) => [`--geo-${k}`, palette[v] ?? v])),
+    [config.colors, palette],
+  )
 
   return (
     <div className="map-wrap">
@@ -190,32 +194,20 @@ export default function MapLayer({ config, palette = {}, active = false, markers
       onKeyDown={onKeyDown}
       {...frameProps}
     >
-      {/* 1 — geographic layer: greyscale, and its colour version revealed from the centre */}
-      {tables && (
-        <svg className="map__defs" aria-hidden="true" focusable="false">
-          <filter id="wmma-palette" colorInterpolationFilters="sRGB">
-            <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" />
-            <feComponentTransfer>
-              <feFuncR type="discrete" tableValues={tables.r} />
-              <feFuncG type="discrete" tableValues={tables.g} />
-              <feFuncB type="discrete" tableValues={tables.b} />
-            </feComponentTransfer>
-          </filter>
-        </svg>
-      )}
+      {/* 1 — geographic layer: grey, and a coloured copy revealed from the centre */}
       <div className="map__tiles map__tiles--mono" style={{ transform: shift }} aria-hidden="true">
         {viewBox && (
           <svg className="map__geo" viewBox={viewBox} preserveAspectRatio="none" focusable="false">
-            <g id={geoId} dangerouslySetInnerHTML={{ __html: geo.markup }} />
+            <g dangerouslySetInnerHTML={{ __html: geo.markup }} />
           </svg>
         )}
       </div>
-      {tables && (
+      {config.colors && (
         <div className={`map__colour ${active ? 'is-on' : ''}`} aria-hidden="true">
-          <div className="map__tiles map__tiles--colour" style={{ transform: shift }}>
+          <div className="map__tiles map__tiles--colour" style={{ transform: shift, ...colourVars }}>
             {viewBox && (
               <svg className="map__geo" viewBox={viewBox} preserveAspectRatio="none" focusable="false">
-                <use href={`#${geoId}`} />
+                <g dangerouslySetInnerHTML={{ __html: geo.markup }} />
               </svg>
             )}
           </div>
