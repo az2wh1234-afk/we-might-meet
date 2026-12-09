@@ -201,15 +201,14 @@ export const map = {
     mobile: { col: 1, row: 5, w: 4, h: 1 },
   },
 
-  // Activated map colours: brightness bands → flat palette colours.
-  colorBands: [
-    { upTo: 0.5, color: '#000000' },
-    { upTo: 0.78, color: 'pink' },
-    { upTo: 0.875, color: 'cyan' },
-    { upTo: 0.935, color: 'yellow' },
-    { upTo: 0.985, color: 'peach' },
-    { upTo: 1, color: 'cream' },
-  ],
+  // Activated map colours (the map is grey until PROVIDENCE is activated).
+  // Palette keys or hex values.
+  colors: {
+    water: 'cyan', // rivers, ponds, the bay — #01C7F6
+    land: 'cream', // land and parks — #F6F6BE
+    building: '#d9d9d9', // neutral light grey
+    road: '#9a9a9a', // neutral grey (streets, paths, rail, city boundary)
+  },
   gridColorActive: 'pink',
 }
 
