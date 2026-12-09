@@ -1,8 +1,10 @@
 /**
  * Geographic layer: a locally hosted SVG map of Providence built from
  * OpenStreetMap data (scripts/build-map.mjs). No tile server, no API key.
- * The SVG is loaded once and shown through a viewBox that follows the
- * current centre and zoom, so it stays sharp at every zoom level.
+ * The SVG is loaded once and drawn into a canvas for the current view
+ * (centre + zoom), so it stays sharp at every zoom level. Drawing happens only
+ * when the view changes; panning and the colour reveal move finished bitmaps,
+ * which keeps the hover transition smooth even with a large, detailed map.
  *
  * Deliberately limited, so it does not behave like a navigation app:
  * - drag to pan with a mouse or pen; touch dragging is left to page scroll
@@ -53,43 +55,102 @@ function classify(root) {
   }
 }
 
-/** loads the map SVG once: { markup, zoom, west, north } */
+/** SVG text → decoded <img> (for canvas drawing) */
+function svgImage(text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }))
+  const img = new Image()
+  img.decoding = 'async'
+  img.src = url
+  return img.decode().then(() => img)
+}
+
+/** the activated colours, written into the SVG as a style sheet */
+function colourStyle(c) {
+  const land = c.land ?? '#fdfdfd'
+  return (
+    `.geo-land,.geo-green{fill:${land}}` +
+    `.geo-water{fill:${c.water}}.geo-waterline{stroke:${c.water}}` +
+    `.geo-building{fill:${c.building}}` +
+    `.geo-road,.geo-path,.geo-rail,.geo-boundary{stroke:${c.road}}` +
+    // streets at their own width, without the darker edge
+    `.geo-casing{stroke:${land}}`
+  )
+}
+
+/** loads the map SVG once: { mono, colour (images), zoom, west, north } */
 const geoCache = new Map()
-function loadGeo(src) {
-  if (!geoCache.has(src)) {
+function loadGeo(src, colours) {
+  const k = src + JSON.stringify(colours)
+  if (!geoCache.has(k)) {
     geoCache.set(
-      src,
+      k,
       fetch(src)
         .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`map ${r.status}`))))
-        .then((text) => {
+        .then(async (text) => {
           const doc = new DOMParser().parseFromString(text, 'image/svg+xml')
           const root = doc.documentElement
           if (root.nodeName !== 'svg') throw new Error('map is not an SVG')
-          classify(root)
-          return {
-            markup: root.innerHTML,
+          const info = {
             zoom: Number(root.getAttribute('data-zoom')),
             west: Number(root.getAttribute('data-west')),
             north: Number(root.getAttribute('data-north')),
           }
+          const mono = await svgImage(text)
+          let colour = null
+          if (colours) {
+            classify(root)
+            const style = doc.createElementNS('http://www.w3.org/2000/svg', 'style')
+            style.textContent = colourStyle(colours)
+            root.insertBefore(style, root.firstChild)
+            colour = svgImage(new XMLSerializer().serializeToString(root))
+          }
+          return { ...info, mono, colour }
         }),
     )
   }
-  return geoCache.get(src)
+  return geoCache.get(k)
 }
-function useGeo(src) {
+function useGeo(src, colours) {
   const [geo, setGeo] = useState(null)
+  const key = JSON.stringify(colours)
   useEffect(() => {
     let live = true
-    loadGeo(src).then(
-      (g) => live && setGeo(g),
+    loadGeo(src, colours).then(
+      (g) => {
+        if (!live) return
+        setGeo({ ...g, colour: null })
+        // the coloured version is prepared after the grey map is on screen
+        g.colour?.then((img) => live && setGeo({ ...g, colour: img }))
+      },
       (e) => console.warn('[map]', e.message),
     )
     return () => {
       live = false
     }
-  }, [src])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, key])
   return geo
+}
+
+/** draws one view of the map image into a canvas, only when the view changes */
+function GeoCanvas({ img, view, size }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const cv = ref.current
+    if (!cv || !img || !view || !size.w) return
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const w = Math.round(size.w * dpr), h = Math.round(size.h * dpr)
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w
+      cv.height = h
+    }
+    const ctx = cv.getContext('2d')
+    ctx.imageSmoothingEnabled = true
+    ctx.clearRect(0, 0, w, h)
+    const [x, y, vw, vh] = view
+    ctx.drawImage(img, x, y, vw, vh, 0, 0, w, h)
+  }, [img, view, size])
+  return <canvas ref={ref} className="map__geo" />
 }
 
 export default function MapLayer({ config, palette = {}, active = false, markers = [], label = 'Map', aspect, caption, frameProps, children }) {
@@ -98,7 +159,11 @@ export default function MapLayer({ config, palette = {}, active = false, markers
   const [zoom, setZoom] = useState(config.zoom)
   const [center, setCenter] = useState(config.center)
   const [drag, setDrag] = useState(null) // { x0, y0, dx, dy }
-  const geo = useGeo(asset(config.geo.src))
+  const colours = useMemo(
+    () => (config.colors ? Object.fromEntries(Object.entries(config.colors).map(([k, v]) => [k, palette[v] ?? v])) : null),
+    [config.colors, palette],
+  )
+  const geo = useGeo(asset(config.geo.src), colours)
 
   useEffect(() => {
     const el = frame.current
@@ -140,7 +205,7 @@ export default function MapLayer({ config, palette = {}, active = false, markers
     const g0 = project(geo.north, geo.west, geo.zoom)
     const cg = project(center.lat, center.lng, geo.zoom)
     const vb = [cg.x - g0.x - (size.w / 2) * k, cg.y - g0.y - (size.h / 2) * k, size.w * k, size.h * k]
-    return { origin: o, viewBox: vb.map((v) => +v.toFixed(2)).join(' ') }
+    return { origin: o, viewBox: vb }
   }, [size, center, zoom, geo])
 
   // pointer panning (mouse / pen only)
@@ -172,11 +237,6 @@ export default function MapLayer({ config, palette = {}, active = false, markers
   }
 
   const shift = drag ? `translate3d(${drag.dx}px, ${drag.dy}px, 0)` : undefined
-  // activated colours, set as CSS variables on the colour layer (see pages.css)
-  const colourVars = useMemo(
-    () => Object.fromEntries(Object.entries(config.colors ?? {}).map(([k, v]) => [`--geo-${k}`, palette[v] ?? v])),
-    [config.colors, palette],
-  )
 
   return (
     <div className="map-wrap">
@@ -196,20 +256,12 @@ export default function MapLayer({ config, palette = {}, active = false, markers
     >
       {/* 1 — geographic layer: grey, and a coloured copy revealed from the centre */}
       <div className="map__tiles map__tiles--mono" style={{ transform: shift }} aria-hidden="true">
-        {viewBox && (
-          <svg className="map__geo" viewBox={viewBox} preserveAspectRatio="none" focusable="false">
-            <g dangerouslySetInnerHTML={{ __html: geo.markup }} />
-          </svg>
-        )}
+        {viewBox && <GeoCanvas img={geo.mono} view={viewBox} size={size} />}
       </div>
       {config.colors && (
         <div className={`map__colour ${active ? 'is-on' : ''}`} aria-hidden="true">
-          <div className="map__tiles map__tiles--colour" style={{ transform: shift, ...colourVars }}>
-            {viewBox && (
-              <svg className="map__geo" viewBox={viewBox} preserveAspectRatio="none" focusable="false">
-                <g dangerouslySetInnerHTML={{ __html: geo.markup }} />
-              </svg>
-            )}
+          <div className="map__tiles map__tiles--colour" style={{ transform: shift }}>
+            {viewBox && geo.colour && <GeoCanvas img={geo.colour} view={viewBox} size={size} />}
           </div>
         </div>
       )}
