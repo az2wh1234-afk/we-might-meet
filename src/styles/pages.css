@@ -104,6 +104,7 @@ body { transition: background 450ms ease; }
 .map:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .map__tiles, .map__markers { position: absolute; inset: 0; }
 .map__geo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.map__tiles { will-change: transform; }
 
 /* understated installation marker: never a destination graphic */
 .map__marker {
@@ -145,21 +146,7 @@ body { transition: background 450ms ease; }
 .map__colour.is-on { clip-path: circle(75% at 50% 50%); }
 .map__tiles--colour { filter: none; }
 
-/* geographic layers of providence.svg (classes added in MapLayer).
-   Grey by default; the colour copy gets --geo-* from map.colors in site.js. */
-.map__geo .geo-land { fill: var(--geo-land, #fdfdfd); }
-.map__geo .geo-green { fill: var(--geo-land, #f0f0f0); }
-.map__geo .geo-water { fill: var(--geo-water, #d1d1d1); }
-.map__geo .geo-waterline { stroke: var(--geo-water, #d1d1d1); }
-.map__geo .geo-building { fill: var(--geo-building, #e2e2e2); }
-.map__geo .geo-road { stroke: var(--geo-road, #ffffff); }
-.map__geo .geo-casing,
-.map__geo .geo-path,
-.map__geo .geo-rail,
-.map__geo .geo-boundary { stroke: var(--geo-road, #9c9c9c); }
-/* coloured: streets are drawn at their own width only, without the darker edge,
-   so the street network stays a quiet grey background */
-.map__tiles--colour .geo-casing { stroke: var(--geo-land); }
+/* the map is drawn into canvases (MapLayer); the colours live in map.colors in site.js */
 .archive__grid > span { transition: border-color var(--t-open) var(--ease-open); }
 .archive.is-active .archive__grid > span { border-color: var(--grid-active); }
 .archive__grid { border-top: 1px solid var(--black); border-left: 1px solid var(--black); transition: border-color var(--t-open) var(--ease-open); }
