@@ -92,7 +92,7 @@ export const installation = {
    One optional full soundtrack recording; the player stays hidden
    until `soundtrack.src` points to a real file. */
 export const sound = {
-  heading: 'A Soundtrack to Your Journey',
+  heading: '', // optional heading above the text (none for now)
   description: [
     'The musical compositions are designed to exist independently while also being able to come together as one.',
     'Each composition gradually evolves in response to your movement and location, becoming a soundtrack to your own journey through the city.',
@@ -246,54 +246,29 @@ export const map = {
  */
 export const mapModules = [
   {
+    id: 'about', kind: 'cta', color: 'cream', status: 'published',
+    title: 'About', category: 'About', href: '/about', text: 'About',
+    desktop: { col: 6, row: 1, w: 2, h: 1 }, mobile: { col: 3, row: 1, w: 2, h: 1 },
+  },
+  {
     id: 'participate', kind: 'cta', color: 'pink', status: 'published',
     title: 'How to take part', category: 'Participate', href: '/participate', text: 'Participate ↗',
-    desktop: { col: 1, row: 1, w: 2, h: 1 }, mobile: { col: 1, row: 4, w: 2, h: 1 },
-  },
-  {
-    id: 'poster-a', kind: 'image', status: 'published',
-    title: 'Poster A', category: 'Poster', href: '/documentation/providence-2026/poster-a',
-    image: 'assets/posters/poster-a.jpg', focus: '50% 0%',
-    desktop: { col: 6, row: 1, w: 1, h: 2 }, mobile: { col: 4, row: 1, w: 1, h: 2 },
-  },
-  {
-    id: 'sound', kind: 'forms', form: 'AB', color: 'cream', status: 'published',
-    title: 'A Soundtrack to Your Journey', category: 'Sound', href: '/sound',
-    desktop: { col: 8, row: 1, w: 1, h: 2 }, mobile: { col: 3, row: 3, w: 2, h: 2 },
+    desktop: { col: 1, row: 1, w: 2, h: 1 }, mobile: { col: 1, row: 3, w: 2, h: 1 },
   },
   {
     id: 'installation', kind: 'cta', color: 'peach', status: 'published',
     title: 'Installation', category: 'Installation', href: '/installation', text: 'Installation',
-    desktop: { col: 1, row: 3, w: 2, h: 1 }, mobile: { col: 1, row: 8, w: 2, h: 1 },
+    desktop: { col: 1, row: 3, w: 2, h: 1 }, mobile: { col: 1, row: 7, w: 2, h: 1 },
   },
   {
-    id: 'meet', kind: 'type', color: 'cyan', status: 'published', size: 'xl',
-    title: 'About the work', category: 'About', href: '/about', lines: ['meet…'],
-    desktop: { col: 7, row: 3, w: 1, h: 1 }, mobile: { col: 3, row: 6, w: 1, h: 1 },
+    id: 'sound', kind: 'cta', color: 'cyan', status: 'published',
+    title: 'Sound', category: 'Sound', href: '/sound', text: 'Sound',
+    desktop: { col: 7, row: 3, w: 2, h: 1 }, mobile: { col: 3, row: 4, w: 2, h: 1 },
   },
   {
-    id: 'sculpture', kind: 'image', color: 'yellow', status: 'published', placeholder: true,
-    title: 'Sculptures, installed', category: 'Installation', href: '/documentation/providence-2026/installation',
-    image: '',
-    desktop: { col: 2, row: 4, w: 2, h: 2 }, mobile: { col: 1, row: 6, w: 2, h: 2 },
-  },
-  {
-    id: 'poster-b', kind: 'image', status: 'published',
-    title: 'Poster B', category: 'Poster', href: '/documentation/providence-2026/poster-b',
-    image: 'assets/posters/poster-b.jpg', focus: '50% 0%',
-    desktop: { col: 5, row: 4, w: 1, h: 2 }, mobile: { col: 4, row: 6, w: 1, h: 2 },
-  },
-  {
-    id: 'film', kind: 'video', color: 'cyan', status: 'published', placeholder: true,
-    title: 'Documentation film', category: 'Film', href: '/documentation/providence-2026/film',
-    image: '',
-    desktop: { col: 6, row: 4, w: 2, h: 1 }, mobile: { col: 1, row: 9, w: 3, h: 1 },
-  },
-  {
-    id: 'encounters', kind: 'image', color: 'pink', status: 'published', placeholder: true,
-    title: 'Participation', category: 'Participation', href: '/documentation/providence-2026/participation',
-    image: '',
-    desktop: { col: 8, row: 4, w: 1, h: 2 }, mobile: { col: 3, row: 8, w: 2, h: 1 },
+    id: 'documentation', kind: 'cta', color: 'yellow', status: 'published',
+    title: 'Documentation', category: 'Documentation', href: '/documentation', text: 'Documentation',
+    desktop: { col: 4, row: 5, w: 2, h: 1 }, mobile: { col: 3, row: 8, w: 2, h: 1 },
   },
 ]
 
