@@ -14,8 +14,8 @@ export default function Sound() {
   return (
     <>
       <PageHead title="Sound" />
-      <section className="sound grid" aria-labelledby="sound-title">
-        <h2 id="sound-title" className="sound__heading">{heading}</h2>
+      <section className="sound grid" aria-label="Sound">
+        {heading && <h2 className="sound__heading">{heading}</h2>}
         <div className="sound__text">
           {description.length > 0 ? (
             description.map((p) => <p key={p.slice(0, 32)}>{p}</p>)
