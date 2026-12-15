@@ -29,7 +29,15 @@ export const project = {
    Final About text to be provided. One string per paragraph.
    Keep it about the project as a whole (not one iteration). */
 export const about = {
-  text: [],
+  text: [
+    'Every day, we move through the city along our own paths, passing countless strangers. Most moments in which our journeys briefly intersect go unnoticed.',
+    'This work begins with a question: What might emerge from these passing encounters?',
+    'We might meet… is a participatory multimedia installation that explores encounters and their possibilities within our everyday journeys.',
+    'Participants move through the city carrying different pieces of music. Each composition exists independently and evolves alongside the participant’s journey. When their paths intersect, the separate compositions can come together to create a new musical experience.',
+    'The work creates conditions for unexpected encounters to occur. What might we encounter, and what might emerge from these encounters?',
+    'We might meet…',
+    'What? When? Where? How?',
+  ],
 }
 
 /* ── PARTICIPATE ────────────────────────────────────────────
@@ -38,18 +46,19 @@ export const about = {
    `draft: true` marks text that is a placeholder for your final
    wording (labelled in development only). */
 export const participation = {
-  draft: true,
+  draft: false,
   steps: [
-    { title: 'Find a poster.', text: 'Posters are placed in public spaces across the city. You might come across one without looking for it.' },
-    { title: 'Tap or scan.', text: 'Tap your phone on the NFC tag, or scan the QR code printed below the poster.' },
-    { title: 'Listen.', text: 'The experience opens on your smartphone and begins to play.' },
-    { title: 'Walk.', text: 'The music changes as you move through the city.' },
-    { title: 'See what happens.', text: 'You do not need to reach the sculptures. Someone else might be listening too.' },
+    { title: 'Find a Poster', text: 'Discover a poster somewhere in the city.' },
+    { title: 'Tap or Scan', text: 'Tap your phone on the NFC tag or scan the QR code.' },
+    { title: 'Begin Listening', text: 'Play the music and begin your own journey.' },
+    { title: 'Walk and Listen', text: 'Walk through the city and experience how the music changes with your movement and location.' },
+    { title: 'We Might Meet…', text: 'Your path might intersect with another participant’s. Your separate compositions might come together as one.' },
   ],
   requirements: [
-    'A smartphone with NFC or a camera to scan a QR code.',
-    'A web browser and a data connection.',
-    'Headphones are recommended.',
+    'A smartphone (required)',
+    'Headphones (recommended)',
+    'Internet connection',
+    'Location access enabled',
   ],
 }
 
@@ -57,7 +66,12 @@ export const participation = {
    The only fixed location of the work. Leave values null until
    confirmed. Galleries take media items (see MEDIA ITEMS below). */
 export const installation = {
-  description: [], // final Installation text, one string per paragraph
+  description: [
+    'The sculptures are generated from the waveforms of their respective musical compositions. Like the music that exists independently, each sculpture has its own distinct form.',
+    'When different forms are placed together, a new form emerges from the negative space between them, belonging to no individual sculpture.',
+    'Along a path traversed by countless people, the installation plants the possibility of an encounter.',
+    'The form that emerges between the sculptures invites us to imagine what might arise when separate entities meet within the countless passing moments of everyday life.',
+  ],
   location: null, // e.g. 'Name of site, street, Providence, RI'
   dates: null, // e.g. 'April 20 – May 15, 2026'
   hours: null,
@@ -79,7 +93,13 @@ export const installation = {
    until `soundtrack.src` points to a real file. */
 export const sound = {
   heading: 'A Soundtrack to Your Journey',
-  description: [], // final Sound text, one string per paragraph
+  description: [
+    'The musical compositions are designed to exist independently while also being able to come together as one.',
+    'Each composition gradually evolves in response to your movement and location, becoming a soundtrack to your own journey through the city.',
+    'When different journeys intersect, their music can come together to create a new musical experience.',
+    'Although the music is composed in advance, when and how it is experienced depend on each participant’s journey.',
+    'Your journey becomes part of the music.',
+  ],
   soundtrack: { src: '', title: 'Soundtrack' }, // e.g. 'assets/audio/soundtrack.mp3'
   waveform: { src: '', alt: '' }, // only your original waveform artwork
 }
@@ -107,7 +127,8 @@ export const iterations = [
     info: {
       dates: null,
       location: null, // installation site
-      medium: null, // e.g. 'Location-based participatory sound installation'
+      medium: 'Participatory multimedia installation',
+      components: 'Interactive web application, music, sculptures, posters, NFC, QR codes',
       materials: null,
       dimensions: null,
     },
@@ -134,14 +155,14 @@ export const iterations = [
 
 /* Section titles and order on a documentation page. */
 export const documentationSections = [
-  { key: 'film', title: 'Film', note: 'Main project documentation video.' },
-  { key: 'urban', title: 'Urban Intervention', note: 'Posters distributed throughout the city.' },
-  { key: 'participation', title: 'Participation', note: 'Participants discovering posters, listening and walking. Records of encounters.' },
-  { key: 'installation', title: 'Installation', note: 'Installation photographs, sculpture details, setup.' },
-  { key: 'identity', title: 'Visual Identity', note: 'Poster designs, graphic development, visual experiments.' },
-  { key: 'soundProcess', title: 'Sound Process', note: 'Composition process, Ableton Live screenshots, musical experiments.' },
-  { key: 'sculptureProcess', title: 'Sculpture Process', note: 'Waveform-to-form development, Blender, 3D printing, pedestal construction.' },
-  { key: 'technical', title: 'Technical Development', note: 'Participation web application, interface, prototypes, location-based audio, testing.' },
+  { key: 'film', title: 'Film', note: 'Full documentation film of the work.' },
+  { key: 'urban', title: 'Urban Intervention', note: 'Posters placed throughout the city.' },
+  { key: 'participation', title: 'Participation', note: 'Participants’ journeys and experiences.' },
+  { key: 'installation', title: 'Installation', note: 'Records of the installation site.' },
+  { key: 'identity', title: 'Design Process', note: 'Poster design and graphic experiments.' },
+  { key: 'soundProcess', title: 'Sound Process', note: 'Composition process and Ableton Live screenshots.' },
+  { key: 'sculptureProcess', title: 'Sculpture Process', note: 'Blender screenshots, waveform-to-form conversion and 3D printing.' },
+  { key: 'technical', title: 'Development', note: 'Web application prototypes, interface and testing.' },
 ]
 
 /* ── POSTERS (used on Participate) ──────────────────────────── */
