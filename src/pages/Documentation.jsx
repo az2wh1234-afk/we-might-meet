@@ -9,7 +9,7 @@ import { useEffect } from 'react'
 import Gallery from '../components/Gallery.jsx'
 import PageHead from '../components/PageHead.jsx'
 import Pending from '../components/Pending.jsx'
-import { documentationSections, iterations } from '../content/site.js'
+import { documentationSections, iterations, project } from '../content/site.js'
 import { has, showPlaceholders, useDocumentTitle } from '../lib/hooks.js'
 import { Link } from '../lib/router.jsx'
 
@@ -44,11 +44,13 @@ function Iteration({ it, target }) {
     .filter((s) => s.items.length > 0 || showPlaceholders)
 
   const infoRows = [
+    ['Title', project.title],
     ['Artist', it.credits.find((c) => c.role === 'Artist')?.name],
-    ['Year', it.year],
-    ['Location', it.info.location ?? `${it.city}, ${it.region}`],
-    ['Installation dates', it.info.dates],
+    ['Iteration', `${it.city}, ${it.year}`],
     ['Medium', it.info.medium],
+    ['Components', it.info.components],
+    ['Location', it.info.location ?? `${it.city}, ${it.region}`],
+    ['Duration', it.info.dates],
     ['Materials', it.info.materials],
     ['Dimensions', it.info.dimensions],
   ].filter(([, v]) => has(v) || showPlaceholders)
