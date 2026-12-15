@@ -19,7 +19,7 @@ function Index() {
   useDocumentTitle('Documentation')
   return (
     <>
-      <PageHead title="Documentation" lead="Records of each realisation of the work, by city." />
+      <PageHead title="Documentation" />
       <ul className="iterations">
         {iterations.map((it) => (
           <li key={it.id}>
