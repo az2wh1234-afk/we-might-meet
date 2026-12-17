@@ -12,7 +12,7 @@ const fmt = (s) => {
  * Minimal player. Never autoplays. Only one player sounds at a time.
  * With no `src` it renders as "forthcoming".
  */
-export default function AudioPlayer({ id, src, title, compact = false }) {
+export default function AudioPlayer({ id, src, title, compact = false, showTitle = true }) {
   const audio = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
@@ -46,7 +46,7 @@ export default function AudioPlayer({ id, src, title, compact = false }) {
   }
 
   return (
-    <div className={`player ${playing ? 'is-playing' : ''} ${compact ? 'player--compact' : ''}`}>
+    <div className={`player ${playing ? 'is-playing' : ''} ${compact ? 'player--compact' : ''} ${showTitle ? '' : 'player--notitle'}`}>
       <audio
         ref={audio}
         src={asset(src)}
@@ -60,7 +60,7 @@ export default function AudioPlayer({ id, src, title, compact = false }) {
       <button type="button" className="player__button" onClick={toggle} aria-label={`${playing ? 'Pause' : 'Play'} ${title}`}>
         <span className={playing ? 'icon-pause' : 'icon-play'} aria-hidden="true" />
       </button>
-      <span className="player__title">{title}</span>
+      {showTitle && <span className="player__title">{title}</span>}
       <input
         className="player__range"
         type="range"
