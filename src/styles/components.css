@@ -265,3 +265,6 @@ a.cta--invert:hover { background: var(--ink); color: var(--paper); }
 /* Controls keep a visible edge even though layout rules are off */
 .menu-button, .lightbox__controls button { border: 1px solid currentColor; }
 .placeholder { border: 1px dashed currentColor; }
+
+/* player without a title: play button, seek bar, time */
+.player--notitle { grid-template-columns: 44px minmax(60px, 1fr) auto; }

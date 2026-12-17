@@ -531,9 +531,10 @@ body { transition: background 450ms ease; }
   letter-spacing: -0.02em;
 }
 .sound__text { grid-column: 4 / 11; display: grid; gap: calc(var(--u) * 2); font-size: var(--fs-lead); line-height: 1.35; }
-.sound__waveform, .sound__player { grid-column: 1 / -1; }
+.sound__waveform { grid-column: 1 / -1; }
+.sound__player { grid-column: 4 / 11; margin-top: calc(var(--u) * 2); } /* lines up with the text above */
 .sound__waveform img { width: 100%; }
-@media (max-width: 1023px) { .sound__heading, .sound__text { grid-column: 1 / -1; } }
+@media (max-width: 1023px) { .sound__heading, .sound__text, .sound__player { grid-column: 1 / -1; } }
 
 /* ══ DOCUMENTATION ═══════════════════════════════════════ */
 .iterations { border-top: var(--rule); margin-top: 0; }
