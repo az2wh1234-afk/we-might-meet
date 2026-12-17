@@ -30,7 +30,7 @@ export default function Sound() {
         )}
         {soundtrack.src ? (
           <div className="sound__player">
-            <AudioPlayer id="soundtrack" src={soundtrack.src} title={soundtrack.title} />
+            <AudioPlayer id="soundtrack" src={soundtrack.src} title={soundtrack.title} showTitle={false} />
           </div>
         ) : (
           <div className="sound__player">
