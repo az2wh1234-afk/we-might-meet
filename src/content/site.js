@@ -77,7 +77,10 @@ export const installation = {
   hours: null,
   materials: null, // e.g. 'PLA, 3D printed; plywood pedestals'
   dimensions: null, // e.g. 'Each 120 × 60 × 45 cm'
-  views: [], // overall installation views
+  views: [
+    // overall installation views
+    { id: 'installation-view-01', type: 'photo', size: 'l', src: 'assets/installation/installation-view-01.jpg', caption: 'Installation view', alt: 'Two white 3D-printed sculptures on white plinths on a Providence sidewalk, facing each other. Their curving tops lean toward one another, leaving an open shape in the space between them. Behind them are a street, bare trees and a brick campus gate. A small label on the left plinth reads "We might meet… Tap your phone here to learn more."' },
+  ],
   details: [], // sculpture details
   negativeSpace: [], // the space between the two forms
   // Optional understated marker on the home map (only when lat/lng set).
