@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Lightbox, MediaContent, MediaMeta } from './Media.jsx'
+import { Lightbox, MediaContent } from './Media.jsx'
 
 /**
  * Editorial media grid with a lightbox. Items use the shape described
@@ -29,7 +29,6 @@ export default function Gallery({ items, openId, label }) {
                   <MediaContent item={item} />
                 </button>
               )}
-              <MediaMeta item={item} />
             </figure>
           </li>
         ))}

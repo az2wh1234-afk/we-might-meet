@@ -143,7 +143,6 @@ export function Lightbox({ items, index, onClose, onIndex }) {
                 Frame {frame + 1} of {item.images.length}
               </p>
             )}
-            <MediaMeta item={item} />
           </figure>
         </>
       )}
