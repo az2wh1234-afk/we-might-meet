@@ -79,7 +79,7 @@ export const installation = {
   dimensions: null, // e.g. 'Each 120 × 60 × 45 cm'
   views: [
     // overall installation views
-    { id: 'installation-view-01', type: 'photo', size: 'l', src: 'assets/installation/installation-view-01.jpg', caption: 'Installation view', alt: 'Two white 3D-printed sculptures on white plinths on a Providence sidewalk, facing each other. Their curving tops lean toward one another, leaving an open shape in the space between them. Behind them are a street, bare trees and a brick campus gate. A small label on the left plinth reads "We might meet… Tap your phone here to learn more."' },
+    { id: 'installation-view-01', type: 'photo', size: 'l', src: 'assets/installation/installation-view-01.jpg', caption: 'Installation view', alt: 'Two white 3D-printed sculptures on white plinths on a Providence sidewalk, facing each other. Their curving tops lean toward one another, leaving an open shape in the space between them. Behind them are a street, bare trees and a brick campus gate.' },
   ],
   details: [], // sculpture details
   negativeSpace: [], // the space between the two forms
@@ -103,7 +103,7 @@ export const sound = {
     'Although the music is composed in advance, when and how it is experienced depend on each participant’s journey.',
     'Your journey becomes part of the music.',
   ],
-  soundtrack: { src: '', title: 'Soundtrack' }, // e.g. 'assets/audio/soundtrack.mp3'
+  soundtrack: { src: 'assets/audio/soundtrack.mp3', title: 'Soundtrack' }, // title is not shown; used for screen readers
   waveform: { src: '', alt: '' }, // only your original waveform artwork
 }
 
@@ -144,7 +144,14 @@ export const iterations = [
       film: [],
       urban: [],
       participation: [],
-      installation: [],
+      installation: [
+        { id: 'installation-01', type: 'photo', size: 'l', src: 'assets/installation/installation-view-01.jpg', caption: 'Installation view', alt: 'Two white 3D-printed sculptures on white plinths on a Providence sidewalk in daylight, facing each other, with a street, bare trees and a brick campus gate behind them.' },
+        { id: 'installation-02', type: 'photo', size: 'l', src: 'assets/documentation/providence-2026/installation-02-night-pair.jpg', caption: 'Installation view, night', alt: 'The two sculptures at night, lit from within so their lower halves glow white, facing each other across a narrow gap on their plinths between parked cars.' },
+        { id: 'installation-03', type: 'photo', size: 'l', src: 'assets/documentation/providence-2026/installation-03-phone-prompt.jpg', caption: 'What did you meet?', alt: 'A hand holds a phone beside a glowing sculpture. The screen reads "What did you meet? Leave your answer on the pedestal." Handwritten words are visible on the plinths.' },
+        { id: 'installation-04', type: 'photo', size: 'l', src: 'assets/documentation/providence-2026/installation-04-pedestal-writing.jpg', caption: 'Answers left on the pedestals', alt: 'Close-up of the tops of the two plinths under the glowing sculptures, with handwritten notes in marker, including "This is True Music" with small drawings, and other messages in red and blue.' },
+        { id: 'installation-05', type: 'photo', size: 'm', src: 'assets/documentation/providence-2026/installation-05-participants.jpg', caption: 'Participants writing on the pedestal', alt: 'A group of people gathered around a glowing sculpture at dusk, one person writing on the plinth with a marker.' },
+        { id: 'installation-06', type: 'photo', size: 'm', src: 'assets/documentation/providence-2026/installation-06-dusk.jpg', caption: 'Installation view, dusk', alt: 'The two sculptures on tall white plinths at dusk, seen from the side; one glows from within. Behind them are a street with parked cars, bicycles and holiday lights.' },
+      ],
       identity: [
         { id: 'poster-a', type: 'poster', size: 'm', src: 'assets/posters/poster-a.jpg', alt: 'Poster A: "We might meet…" set over black form A on the right. "might" and "meet…" turn white where they cross the form. Small text: "Tap your phone here to find out." with an NFC symbol.', caption: 'Poster A', date: 2026 },
         { id: 'poster-b', type: 'poster', size: 'm', src: 'assets/posters/poster-b.jpg', alt: 'Poster B: "We might meet…" set over black form B on the left. "might" and "meet…" turn white where they cross the form. Small text: "Tap your phone here to find out." with an NFC symbol.', caption: 'Poster B', date: 2026 },
